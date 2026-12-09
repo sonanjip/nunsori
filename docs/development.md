@@ -42,7 +42,7 @@ To change the SDK and Nunsori together, check OndolSaem out next to this reposit
 | Script | Purpose |
 |---|---|
 | `env.sh` | JAVA_HOME / ANDROID_HOME / PATH |
-| `emu-start.sh [--window]`, `emu-stop.sh` | Start or stop the AVD |
+| `emu-start.sh [--window]`, `emu-stop.sh` | Start or stop the AVD. Always a cold boot with kernel args `arm64.nosme arm64.nosve`: on Apple M4 hosts the guest otherwise sees SVE2 hwcaps without SVE, and native code that dispatches on them (MediaPipe tasks-decision) dies with SIGILL |
 | `run.sh` | installDebug + launch |
 | `logcat.sh [N]` | Logs of the app process (error log if it died) |
 | `screenshot.sh` | Screenshot to `build/screens/` |
