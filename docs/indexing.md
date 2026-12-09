@@ -79,7 +79,7 @@ After the files of a run are processed (and also when there was nothing new), `I
 
 - `items.progress` records where to resume (segment ordinal, or audio stage offsets such as `STAGE_B = 10^12`).
 - Commits are per file; killing the app loses at most the current batch.
-- `pipelineKey` (`PipelineKeys.kt`) mixes model id, chunker version, video precision, etc. Changing it reprocesses only that kind.
+- `pipelineKey` (`PipelineKeys.kt`) mixes model id, chunker version, video precision, etc. Changing it reprocesses only that kind. The embedding model id is `embeddingKey(id, version)` (`ml/ModelHost.kt`): the id alone for version 1, `id#vN` otherwise. OndolSaem raises the version when the same model gives other vectors (its NPU build: +1000), so turning the NPU on or off re-indexes instead of mixing vectors.
 
 ## Sync (`IndexRunner.sync`)
 
