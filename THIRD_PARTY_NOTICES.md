@@ -9,7 +9,7 @@ It uses the components below. Versions come from [`gradle/libs.versions.toml`](g
 |---|---|---|
 | AndroidX (Compose BoM, Material 3, Activity, Navigation, Lifecycle, Room, WorkManager, DataStore, AppCompat, ExifInterface) | see catalog (Compose BoM 2026.09.00, Room 2.8.5, WorkManager 2.12.0) | Apache-2.0 |
 | Kotlin, kotlinx.coroutines, kotlinx.serialization | 2.4.21 / 1.11.0 / 1.12.0 | Apache-2.0 |
-| OndolSaem client SDK (`com.github.taehunkim.ondolsaem:sdk`) | 0.1.0 | Apache-2.0 |
+| OndolSaem client SDK (`com.github.taehunkim.ondolsaem:sdk`) | sdk-v0.8.1 | Apache-2.0 |
 | Coil (incl. coil-svg) | 3.6.3 | Apache-2.0 |
 | AndroidSVG | 1.4 | Apache-2.0 |
 | pdfbox-android | 2.0.27.0 | Apache-2.0 |
