@@ -128,6 +128,7 @@
     <string name="filter_images">Images</string>
     <string name="filter_audio">Audio</string>
     <string name="filter_video">Video</string>
+    <string name="filter_dates">Date</string>
     <string name="date_all">Any date</string>
     <string name="date_today">Today</string>
     <string name="date_7d">Last 7 days</string>

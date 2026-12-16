@@ -135,7 +135,7 @@ fun thumbModel(ctx: Context, kind: ItemKind, uri: String, thumbPath: String?): A
 fun ItemSummary.thumbModel(ctx: Context): Any = thumbModel(ctx, kind, uri, thumbPath)
 
 @Composable
-fun ItemDetailSheet(itemId: Long, onDismiss: () -> Unit) {
+fun ItemDetailSheet(itemId: Long, searchMatch: @Composable () -> Unit = {}, onDismiss: () -> Unit) {
     val container = rememberContainer()
     val ctx = LocalContext.current
     var showMalbotDialog by remember { mutableStateOf(false) }
@@ -152,6 +152,7 @@ fun ItemDetailSheet(itemId: Long, onDismiss: () -> Unit) {
             val thumb = segments.firstNotNullOfOrNull { it.thumbPath }
             ItemThumb(e.kind, e.uri, thumb, e.displayName, e.status == ItemStatus.FAILED, Modifier.fillMaxWidth().height(if (thumb != null || e.kind == ItemKind.IMAGE) 280.dp else 96.dp))
             Text(e.title ?: e.displayName, style = MaterialTheme.typography.titleMedium)
+            searchMatch()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = {
                     if (!Malbotdari.open(ctx, listOf(e.itemId))) {

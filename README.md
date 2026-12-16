@@ -7,10 +7,10 @@
 An Android app that indexes the files on your phone with on-device multimodal embedding models and lets you search them by meaning and by keyword. Nothing leaves the device. The AI models run in the companion app [OndolSaem / 온돌샘](https://github.com/sonanjip/ondolsaem), which downloads them once and shares them with other apps.
 
 <p>
-<img src="docs/images/demo-search.gif" width="260" alt="Files found by meaning in English and Korean ('italian food' finds pizza photos, '회의록' finds the meeting-notes images by their text)">
+<img src="docs/images/demo-search.gif" width="260" alt="Search for seaside to find an image and a PDF, then open the matching PDF excerpt.">
 </p>
 
-*Files on the phone found by meaning and by the words in them, in English and Korean.*
+*Search for seaside to find an image and a PDF, then open the matching PDF excerpt.*
 
 The assistant chat that answers from these files is the companion app [Malbotdari / 말벗다리](https://github.com/sonanjip/malbotdari) (since 0.10.0): it uses this index through Nunsori's SDK. Notes (memos, saved pages and videos, recordings with summaries) live in the companion app [Jogakbo / 조각보](https://github.com/sonanjip/jogakbo), which Malbotdari reads too.
 
@@ -25,7 +25,7 @@ The assistant chat that answers from these files is the companion app [Malbotdar
 | Video | Scene clips (up to 8 frames each) + speech transcript | Visual content, speech, time |
 | People | Faces in photos (detected and recognized by OndolSaem), grouped by person on the phone | People menu (name, merge, "not this person", grouping looser or stricter); in Malbotdari: "move all photos of Mina to Pictures/Mina" |
 
-Also: **My keywords** (add your own search words to any file, indexed or not; found by exact words and by meaning), an index screen with **Indexed** and **Waiting** tabs (files not indexed yet, with the reason: new, changed, model changed, unfinished, failed, skipped), an index other apps can use with your permission (search, read, move/trash after your approval there; Settings › App › Connected apps), "Ask in chat" from search results or file details (opens Malbotdari with the files attached), retry of failed files, an optional resource indicator (GPU/CPU, memory), hybrid ranking (meaning + exact words + photo place names such as "Dubai"), filters by file kind and date, share/open results, automatic indexing (manual, immediate, scheduled, idle: while charging and unused for 10 to 60 minutes depending on the battery), English and Korean UI, dark mode. Choosing models and how long they stay in memory happens in OndolSaem.
+Also: **My keywords** (add your own search words to any file, indexed or not; found by exact words and by meaning), an index screen with **Indexed** and **Waiting** tabs (files not indexed yet, with the reason: new, changed, model changed, unfinished, failed, skipped), an index other apps can use with your permission (search, read, move/trash after your approval there; Settings › App › Connected apps), "Ask in chat" from search results or file details (opens Malbotdari with the files attached), retry of failed files, an optional resource indicator (GPU/CPU, memory), hybrid ranking (meaning + exact words + photo place names such as "Dubai"), file kind chips and a Date filter beside the search field, share/open results, automatic indexing (manual, immediate, scheduled, idle: while charging and unused for 10 to 60 minutes depending on the battery), English and Korean UI, dark mode. Choosing models and how long they stay in memory happens in OndolSaem.
 
 ## How it works
 

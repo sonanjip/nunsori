@@ -125,6 +125,7 @@
     <string name="filter_images">이미지</string>
     <string name="filter_audio">오디오</string>
     <string name="filter_video">동영상</string>
+    <string name="filter_dates">기간</string>
     <string name="date_all">전체 기간</string>
     <string name="date_today">오늘</string>
     <string name="date_7d">최근 7일</string>

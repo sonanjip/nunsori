@@ -79,26 +79,29 @@ fun SearchScreen(onOpenSettings: () -> Unit) {
     val container = rememberContainer()
     val vm: SearchViewModel = viewModel(factory = viewModelFactory { initializer { SearchViewModel(container) } })
     val state by vm.state.collectAsStateWithLifecycle()
-    var detailId by remember { mutableStateOf<Long?>(null) }
+    var detail by remember { mutableStateOf<ResultItem?>(null) }
     var selected by remember { mutableStateOf(setOf<Long>()) }
     val ctx = LocalContext.current
+    val keyboard = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    val submit = { keyboard?.hide(); vm.search() }
     val selecting = selected.isNotEmpty()
     var askChat by remember { mutableStateOf(false) }
     // New results invalidate the selection.
     LaunchedEffect(state) { selected = emptySet() }
     BackHandler(enabled = selecting) { selected = emptySet() }
 
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         OutlinedTextField(
             value = vm.query, onValueChange = { vm.query = it },
             modifier = Modifier.fillMaxWidth(),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
             singleLine = true,
             placeholder = { Text(stringResource(R.string.search_hint)) },
             trailingIcon = {
-                IconButton(onClick = vm::search) { Icon(Icons.Filled.Search, stringResource(R.string.nav_search)) }
+                IconButton(onClick = submit) { Icon(Icons.Filled.Search, stringResource(R.string.nav_search)) }
             },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { vm.search() }),
+            keyboardActions = KeyboardActions(onSearch = { submit() }),
         )
         FilterBar(vm)
         val stale by vm.staleCount.collectAsStateWithLifecycle()
@@ -142,13 +145,15 @@ fun SearchScreen(onOpenSettings: () -> Unit) {
                         fun toggle() { selected = if (isSel) selected - id else selected + id }
                         Card(
                             Modifier.combinedClickable(
-                                onClick = { if (selecting) toggle() else detailId = id },
+                                onClick = { if (selecting) toggle() else detail = r },
                                 onLongClick = { toggle() },
                             ),
                             border = if (isSel) BorderStroke(3.dp, MaterialTheme.colorScheme.primary) else null,
                         ) {
+                            val image = r.summary.kind == com.lsa.app.data.db.ItemKind.IMAGE
+                            if (!image) ResultTitle(r, Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
                             Box {
-                                ItemThumb(r.summary.kind, r.summary.uri, r.thumbPath, r.summary.displayName, r.summary.status == ItemStatus.FAILED, Modifier.fillMaxWidth().aspectRatio(1f))
+                                ItemThumb(r.summary.kind, r.summary.uri, r.thumbPath, r.summary.displayName, r.summary.status == ItemStatus.FAILED, Modifier.fillMaxWidth().aspectRatio(if (image) 1f else 2.2f))
                                 if (isSel) {
                                     Icon(
                                         Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary,
@@ -157,10 +162,8 @@ fun SearchScreen(onOpenSettings: () -> Unit) {
                                 }
                             }
                             Column(Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                if (image) ResultTitle(r)
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    r.hit.visualSim?.let { Badge(stringResource(R.string.badge_image), "%.2f".format(it)) }
-                                    r.hit.textSim?.let { Badge(stringResource(R.string.badge_ocr), "%.2f".format(it)) }
-                                    r.hit.audioSim?.let { Badge(stringResource(R.string.badge_audio), "%.2f".format(it)) }
                                     if (r.hit.userKeyword) Badge(stringResource(R.string.badge_my_keyword), null)
                                     else if (r.hit.keywordMatches > 0) Badge(stringResource(R.string.badge_keyword), null)
                                     when (r.hit.metaMatch) {
@@ -169,10 +172,6 @@ fun SearchScreen(onOpenSettings: () -> Unit) {
                                         null -> {}
                                     }
                                 }
-                                Text(
-                                    listOfNotNull(r.summary.displayName, locationLabel(r.hit.best?.page, r.hit.best?.startMs)).joinToString(" · "),
-                                    style = MaterialTheme.typography.labelSmall, maxLines = 1,
-                                )
                                 r.snippet?.let {
                                     Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -198,7 +197,30 @@ fun SearchScreen(onOpenSettings: () -> Unit) {
             dismissButton = { TextButton(onClick = { askChat = false }) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
-    detailId?.let { ItemDetailSheet(it) { detailId = null } }
+    detail?.let { result ->
+        ItemDetailSheet(
+            itemId = result.hit.itemId,
+            searchMatch = {
+                result.snippet?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    result.hit.visualSim?.let { Badge(stringResource(R.string.badge_image), "%.2f".format(it)) }
+                    result.hit.textSim?.let { Badge(stringResource(R.string.badge_ocr), "%.2f".format(it)) }
+                    result.hit.audioSim?.let { Badge(stringResource(R.string.badge_audio), "%.2f".format(it)) }
+                }
+            },
+            onDismiss = { detail = null },
+        )
+    }
+}
+
+@Composable
+private fun ResultTitle(result: ResultItem, modifier: Modifier = Modifier) {
+    Text(
+        listOfNotNull(result.summary.displayName, locationLabel(result.hit.best?.page, result.hit.best?.startMs)).joinToString(" · "),
+        modifier = modifier,
+        style = MaterialTheme.typography.titleSmall,
+        maxLines = 2,
+    )
 }
 
 @Composable
@@ -221,8 +243,15 @@ private fun Badge(label: String, value: String?) {
 @Composable
 private fun FilterBar(vm: SearchViewModel) {
     var pickRange by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+    var showDates by remember { mutableStateOf(vm.datePreset != DatePreset.ALL) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.AssistChip(
+                onClick = { showDates = !showDates },
+                label = {
+                    Text(stringResource(R.string.filter_dates) + if (vm.datePreset != DatePreset.ALL) " ●" else "")
+                },
+            )
             listOf(
                 FileCategory.DOCUMENT to R.string.filter_documents, FileCategory.IMAGE to R.string.filter_images,
                 FileCategory.AUDIO to R.string.filter_audio, FileCategory.VIDEO to R.string.filter_video,
@@ -230,7 +259,7 @@ private fun FilterBar(vm: SearchViewModel) {
                 FilterChip(selected = cat in vm.categories, onClick = { vm.toggleCategory(cat) }, label = { Text(stringResource(label)) })
             }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (showDates) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(
                 DatePreset.ALL to R.string.date_all, DatePreset.TODAY to R.string.date_today, DatePreset.WEEK to R.string.date_7d,
                 DatePreset.MONTH to R.string.date_30d, DatePreset.YEAR to R.string.date_year,
